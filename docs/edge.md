@@ -8,7 +8,7 @@ Everything that serves the site and is not in this repository, written down so i
 |---|---|
 | Registrar | NameCheap, registrar only, auto renew on, registrar lock on |
 | Nameservers | Cloudflare (`dawn.ns.cloudflare.com`, `jack.ns.cloudflare.com`) |
-| Mail | none: the domain has no MX and receives no mail |
+| Mail | none: the domain has no MX and receives no mail, and its SPF and DMARC records say that it sends none |
 | DNSSEC | on since 2026-09-26: Cloudflare signs the zone (algorithm 13, key tag 2371) and the DS record is at NameCheap. Checked with `https://dns.google/resolve?name=davidarcos.net&type=DNSKEY`, which must answer `"AD": true`. To turn it off, delete the DS at NameCheap first, wait a day, then disable it in Cloudflare: the other order breaks resolution for every validating resolver |
 
 ## DNS records at Cloudflare
@@ -22,6 +22,9 @@ The apex and `www` are proxied (orange cloud), decided 2026-09-21: the proxy is 
 | `www` | CNAME | `dzpm.github.io` | proxied |
 | `_github-pages-challenge-dzpm` | TXT | the value GitHub shows when the domain is added to the account's verified domains (Settings, Pages; created 2026-09-26). Keep it: with the domain verified, no other GitHub account can claim `davidarcos.net` or a subdomain for its own Pages site | DNS only |
 | `davidarcos.net` | TXT | `google-site-verification=…` (the Search Console domain property, 2026-09-26; keep it, Google checks it again from time to time) | DNS only |
+| `davidarcos.net` | TXT | `hibp-verify=…` (the owner's Have I Been Pwned domain verification, for its breach alerts on the domain; keep it while the alert is wanted) | DNS only |
+| `davidarcos.net` | TXT | `v=spf1 -all` (no server may send mail as this domain; 2026-11-25) | DNS only |
+| `_dmarc` | TXT | `v=DMARC1; p=reject; adkim=s; aspf=s` (receivers reject mail that claims to come from this domain or a subdomain; no `rua`, because nobody reads the reports; 2026-11-25). If the domain ever sends mail, change this record and the SPF one first | DNS only |
 | `status` | AAAA | `100::` (a placeholder: the host exists only for the Status redirect rule below) | proxied |
 | `davidarcos.net` | CAA | `0 issue "letsencrypt.org"` (the origin certificate, issued to GitHub Pages) and `0 issue "pki.goog"` (the edge certificate, Google Trust Services) | DNS only |
 
