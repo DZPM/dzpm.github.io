@@ -40,7 +40,7 @@ Nothing else. The two CAA records were checked against the live issuers before t
 
 | Setting | Value | Why |
 |---|---|---|
-| SSL/TLS mode | Full (strict) | GitHub Pages serves HTTPS with a valid certificate; Flexible would loop |
+| SSL/TLS mode | Full, set by hand (2026-11-25; before, Automatic SSL/TLS, which ran Full (strict)) | GitHub Pages issues a certificate for the domain only while the records are not proxied, and does not renew it behind the proxy: the first one expires on 2026-12-24 (measured on 2026-11-25: of 22 Pages sites behind Cloudflare, none had a renewed certificate; 28 sites with no proxy all had one under 60 days old). Full encrypts and does not validate, so it keeps working; Full (strict) would answer 526 to every reader, and Automatic could go back to it; Flexible would loop. The price: whoever can intercept the traffic between Cloudflare and GitHub could impersonate the origin, which is accepted for public pages with no login and no forms |
 | Always Use HTTPS | on | |
 | Rocket Loader | off | docs/adr/0004: nothing rewrites the HTML |
 | Email Address Obfuscation | off | same |
@@ -116,10 +116,10 @@ The cutover ran on 2026-09-26, from 00:20 to 00:40 (Barcelona): the domain now s
 2. Add `content/extra/CNAME` (one line, `davidarcos.net`) and the domain in the Pages settings; add the TXT record GitHub asks for.
 3. Turn Development Mode on (the edge stops caching for three hours). Change the apex A and AAAA records from the old server to the GitHub addresses above, and `www` to the CNAME, all with the proxy off (grey cloud) and TTL 1 minute, so a way back propagates in a minute. From this moment until step 4 completes, `https://davidarcos.net/` answers with GitHub's own certificate (a name mismatch) and a browser shows a warning: the gap lasts the minutes, at most an hour, that Pages takes to issue the certificate. Do it at a quiet hour and do not announce the site until step 6.
 4. Wait for Pages to show the certificate as active; turn on Enforce HTTPS.
-5. Proxy on (orange cloud) for the apex and `www`, TTL back to Auto; SSL mode to Full (strict); create the Feeds rule (the Status rule already exists); confirm the five settings above are off and the minimum TLS is 1.2.
+5. Proxy on (orange cloud) for the apex and `www`, TTL back to Auto; SSL mode to Full (see Cloudflare settings); create the Feeds rule (the Status rule already exists); confirm the five settings above are off and the minimum TLS is 1.2.
 6. Purge Everything (Caching, Configuration) and Development Mode off. Checks: `https://davidarcos.net/.well-known/keybase.txt`, `.../.well-known/security.txt`, `/sitemap.xml`, `/blog/feed.xml` and `/blog/feed/` (301), a menéame link (`/blog/2007/11/09/free-krusher/`), `www.davidarcos.net` (301 to the apex), a search, a post with no `<script>` other than `theme/js/theme.js` and no `cdn-cgi` in its HTML, `make indexnow`, the sitemap in Search Console and Bing Webmaster Tools, the Keybase proof re-signed.
 7. The old server was kept as the way back, powered off from 2026-09-26, and destroyed on 2026-10-05 with its DNS zone at DigitalOcean. **There is no way back to WordPress any more**: the static site is the only one. While the server existed, the way back was: the apex A record back to the old server's address, `www` CNAME to `davidarcos.net`, proxy on, **SSL mode Flexible** (the old server served HTTPS with a self-signed certificate, so Full (strict) would answer 526), delete the Feeds rule, purge.
-8. Sixty days after step 4, check that GitHub renewed the certificate (`echo | openssl s_client -connect davidarcos.net:443 -servername davidarcos.net 2>/dev/null | openssl x509 -noout -dates` while the records are proxied shows Cloudflare's edge certificate; the origin's is checked in the Pages settings, which say "Certificate active" and its expiry). If Pages cannot renew behind the proxy, the fix is to set the records to grey for the renewal and back.
+8. GitHub does not renew the origin certificate behind the proxy (checked on 2026-11-25, sixty days after step 4), and with the SSL mode Full nothing depends on it: no action. To have a valid one again (for example, to go back to Full (strict)), set the apex and `www` to grey, wait until the Pages settings say "Certificate active" with a new expiry, and set them back to orange; it lasts 90 days.
 
 ## Monitoring
 

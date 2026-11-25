@@ -5,8 +5,9 @@ Every page carries the commit it was built from, in the address of its styleshee
 The tool reads that value from the home page to know which build a server holds.
 
 Steps:
-  1. Origin: ask GitHub Pages directly (its four addresses, name davidarcos.net, certificate checked), not
-     through Cloudflare, until the home page carries the commit. Only then is a purge safe: a purge while
+  1. Origin: ask GitHub Pages directly (its four addresses, Host davidarcos.net), not through Cloudflare,
+     until the home page carries the commit. The TLS name is dzpm.github.io, with its certificate checked:
+     GitHub does not renew the one for davidarcos.net behind the proxy (docs/edge.md, Cloudflare settings). Only then is a purge safe: a purge while
      GitHub still serves the old build would let Cloudflare keep the old page for its whole edge TTL.
   2. Purge: remove every file of the zone from Cloudflare's cache (purge_everything). The token and the zone id
      come from the environment: CLOUDFLARE_PURGE_TOKEN, CLOUDFLARE_ZONE_ID.
@@ -36,6 +37,7 @@ import urllib.error
 import urllib.request
 
 HOST = "davidarcos.net"
+PAGES_NAME = "dzpm.github.io"   # the name in the TLS handshake with GitHub Pages, covered by its own *.github.io certificate
 ORIGIN_ADDRESSES = ("185.199.108.153", "185.199.109.153", "185.199.110.153", "185.199.111.153")   # GitHub Pages
 BUILD = re.compile(r"style\.css\?v=([0-9a-f]+)")
 POLL = 10   # seconds between two tries
@@ -52,12 +54,12 @@ def build_of(html):
 
 def from_origin():
     """The home page as GitHub Pages serves it, from the first of its addresses that answers."""
-    ctx = ssl.create_default_context()   # checks the certificate against HOST, not against the address
+    ctx = ssl.create_default_context()   # checks the certificate against PAGES_NAME, not against the address
     ctx.minimum_version = ssl.TLSVersion.TLSv1_2   # the default already; said here so it cannot drift
     for ip in ORIGIN_ADDRESSES:
         try:
-            conn = http.client.HTTPSConnection(HOST, 443, timeout=20, context=ctx)
-            conn.sock = ctx.wrap_socket(socket.create_connection((ip, 443), timeout=20), server_hostname=HOST)   # this address, this name
+            conn = http.client.HTTPSConnection(PAGES_NAME, 443, timeout=20, context=ctx)
+            conn.sock = ctx.wrap_socket(socket.create_connection((ip, 443), timeout=20), server_hostname=PAGES_NAME)   # this address, this name
             conn.request("GET", "/", headers={"Host": HOST, "User-Agent": "purge_edge", "Cache-Control": "no-cache"})
             r = conn.getresponse()
             body = r.read().decode("utf-8", "replace")
