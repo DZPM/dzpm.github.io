@@ -1,7 +1,8 @@
 Title: '19 años de Python Barcelona' en la PyConES 2026
 Date: 2026-11-07 17:35
+Modified: 2026-12-21
 Slug: 19-anos-de-python-barcelona-pycones-2026
-Tags: Barcelona, Python, Python Barcelona, PyConES, Software Libre
+Tags: Barcelona, Python, Python Barcelona, PyConES, Software Libre, Video
 Summary: Lightning talk en la PyConES 2026: el PyBCN Archive, diecinueve años de Python Barcelona en una web estática, con buscador y sin servidor que mantener.
 Kind: charla
 Cover: 19-anos-de-python-barcelona-pycones-2026.jpg
@@ -16,6 +17,6 @@ La idea es la misma que la de [Veinte años de "Hic sunt trolls"](/blog/veinte-a
 
 Después de la charla, un par de personas me dijeron que harán lo mismo con sus comunidades. Si es tu caso, encantado de echar una mano.
 
-Pendiente: el vídeo de las lightning talks, en [el YouTube de Python España](https://www.youtube.com/@PythonES).
+https://www.youtube.com/watch?v=9IctTN96p8A&t=490s
 
 *Foto: Ubaldo Hervás.*
