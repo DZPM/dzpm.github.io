@@ -45,6 +45,7 @@ SECTIONS = ("portfolio", "archive", "notes")   # a Section: written in the front
 KINDS = {"charla": "🎤", "podcast": "🎙️", "entrevista": "💬", "mesa redonda": "👥", "artículo": "📝"}   # the Kind of a Portfolio post: one word and its emoji, on the card and at the top of the post
 
 URL_LINE = re.compile(r"^\s*(https?://\S+)\s*$")
+YOUTUBE_START = re.compile(r"^(\d+)s?$")   # the t= of a YouTube link, in seconds: 490 or 490s
 # A media note: a line in the place of an embed, for a video or an audio that is not there. "Pendiente:" when its owner
 # has not published it yet, "Retirado:" when its owner took it down. The line names what it is and whose it is:
 #   Pendiente: el vídeo de la charla, en [el YouTube de CPS Spain](https://www.youtube.com/@cpsspain).
@@ -105,9 +106,11 @@ def embed_html(url):
         if not vid and u.path.startswith("/embed/"):
             vid = u.path.split("/")[2]
         if vid:
+            t = YOUTUBE_START.match(qs.get("t", [""])[0])
+            start = f"?start={int(t.group(1))}" if t else ""   # the player calls it start, and takes whole seconds
             return (
                 f'<figure class="embed embed-video" data-url="{url}"><iframe loading="lazy" '
-                f'src="{EMBED_ORIGINS["youtube"]}/embed/{quote(vid, safe="")}" title="Vídeo" '
+                f'src="{EMBED_ORIGINS["youtube"]}/embed/{quote(vid, safe="")}{start}" title="Vídeo" '
                 'allow="encrypted-media; picture-in-picture" allowfullscreen '
                 'referrerpolicy="strict-origin-when-cross-origin"></iframe></figure>'
             )
