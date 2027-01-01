@@ -19,11 +19,9 @@ Mi nuevo precioso **SonyEricsson K800i**, con sus cables, sus manuales, etc...
 
 No podía faltar la comparativa de tamaños:
 
-1. **SonyEricsson T200**, el viejo**  
-**
+1. **SonyEricsson T200**, el viejo
 1. **Samsung AX72**, el noruego ([a punto de cumplir un año)](/blog/telefono-movil-nuevo/)
-1. **SonyEricsson K800i**, el nuevo**  
-**
+1. **SonyEricsson K800i**, el nuevo
 
 ![](/images/posts/he-migrado-a-yoigo/img_5955.jpg)
 

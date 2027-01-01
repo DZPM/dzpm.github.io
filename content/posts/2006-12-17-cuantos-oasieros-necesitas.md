@@ -53,8 +53,7 @@ Original_url: https://davidarcos.net/blog/2006/12/17/cuantos-oasieros-necesitas/
         - el de antes para decir que, en ese caso, es culpa del hardware
             - cinco para discutir si funcionaría mejor con un *raid0* de bombillas o una bombilla *Raptor 10.000*
 - otro para decir que no es culpa del hardware, sino que es culpa de Distorsió
-    - otro para recordar, otra vez, aquella historia de *los telecos*, el *partido de fútbo*l, el *vaso de kalimotxo*, y la *regleta de enchufes de los ordenadores  
-*
+    - otro para recordar, otra vez, aquella historia de *los telecos*, el *partido de fútbo*l, el *vaso de kalimotxo*, y la *regleta de enchufes de los ordenadores*
         - cuatro para decir que ahora nos llevamos bien con Distorsió, y para concluir que ahora la culpa es del Xollo
             - uno para decir que *"Oceanía siempre ha estado en guerra con Eurasia y aliada con Asia Oriental*", y destacar la buena tarea realizada por el *MiniVer.*
 - un oasiero para decir que la maquetación termina mañana, y que **la bombilla es imprescindible**
